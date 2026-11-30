@@ -20,3 +20,6 @@ jobs:
   pytest-yml:
     name: Run Python Tests
     uses: ./.github/workflows/run_pytest_coverage.yml
+  secrets-yml:
+    name: Run Secrets Detector
+    uses: ./.github/workflows/run_secrets_test.yml
