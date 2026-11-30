@@ -396,10 +396,7 @@ External sharing for Gemini Notebook SHALL be set to Off or restricted to allowl
 
 - _Rationale:_ Notebooks may contain sensitive information, either in uploaded sources or in AI-generated output such as summaries and audio overviews. Restricting external sharing to allowlisted domains, or disabling it, reduces the risk of inadvertent data leakage outside the organization.
 - _Last modified:_ November 2026
-- _Note:_
-  - This policy restricts information sharing
-  - This policy prevents data leakage outside of the organization
-  - If specific users have a need for broader external sharing, external sharing MAY be enabled for specific Organizational Units (OUs).
+- _Note:_ If specific users have a need for broader external sharing, external sharing MAY be enabled for specific Organizational Units (OUs).
 - _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-3, SC-7(10)
 - MITRE ATT&CK TTP Mapping
   - [T1530: Data from Cloud Storage](https://attack.mitre.org/techniques/T1530/)
