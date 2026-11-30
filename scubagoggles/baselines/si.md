@@ -390,7 +390,7 @@ sharing of Gemini Notebooks.
 ### Policies
 
 #### GWS.SI.8.1v1
-External sharing for Gemini Notebook SHALL be set to Off or restricted to allowlisted domains.
+External sharing for Gemini Notebook SHALL be disabled or restricted to allowlisted domains.
 
 [![Manual](https://img.shields.io/badge/Manual-046B9A)](#gwssi81v1-instructions)
 
