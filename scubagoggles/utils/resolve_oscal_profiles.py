@@ -193,6 +193,21 @@ def check_local_references(catalog: JsonObject) -> None:
         raise ValueError(f"Unresolved internal references: {sorted(missing)}")
 
 
+def order_catalog_fields(source: JsonObject, resolved: JsonObject) -> JsonObject:
+    """Match source field order without copying missing fields or source values."""
+
+    metadata = require_object(resolved.get("metadata"), "resolved metadata")
+    source_metadata = require_object(source.get("metadata"), "source metadata")
+    resolved["metadata"] = {
+        key: metadata[key]
+        for key in dict.fromkeys((*source_metadata, *metadata)) if key in metadata
+    }
+    return {
+        key: resolved[key]
+        for key in dict.fromkeys((*source, *resolved)) if key in resolved
+    }
+
+
 def resolve_one(profile_path: Path, temporary_path: Path, destination: Path, cli: str) -> int:
     """Delegate selection to OSCAL CLI and validate the complete resulting catalog."""
 
@@ -209,6 +224,7 @@ def resolve_one(profile_path: Path, temporary_path: Path, destination: Path, cli
     metadata["links"] = [
         link for link in metadata.get("links", []) if link.get("rel") != "source-profile"
     ] + [{"href": relative_file_uri(profile_path, destination.parent), "rel": "source-profile"}]
+    resolved = order_catalog_fields(source, resolved)
     check_local_references(resolved)
     temporary_path.write_text(
         json.dumps({"catalog": resolved}, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"

@@ -383,6 +383,12 @@ hierarchy while restoring the exact source fields for retained groups, controls,
 and resources. This preserves original policy prose, shared prerequisites,
 assumptions, terminology, NIST references, and the catalog's readable field order.
 
+The tailored catalog's top-level fields and metadata follow the source catalog's
+field order, with the title first within metadata, to simplify side-by-side
+review. This changes presentation only, not values or array ordering. Fields
+absent from the resolved catalog are not copied merely to match the source; in
+particular, the source catalog's optional `published` date is not inherited.
+
 Resources referenced by retained groups or controls are included even if the CLI
 prunes them. References between resources are followed too. Unused resources may
 be omitted. Dangling internal links, changed hierarchy, or extra or missing

@@ -173,6 +173,44 @@ def test_dangling_references_fail(resolver):
         resolver.check_local_references({"links": [{"href": "#missing"}]})
 
 
+@pytest.mark.parametrize("include_published", [False, True])
+def test_catalog_field_order_preserves_resolved_values(resolver, scenario, include_published):
+    """Match source order without inventing publication dates or changing arrays."""
+
+    source = scenario["source"]
+    source["metadata"] = {
+        "title": "Source title", "published": "2026-01-01T00:00:00Z",
+        "last-modified": "2026-01-01T00:00:00Z",
+        "version": "v1.0.0", "oscal-version": DEFAULT_OSCAL_VERSION,
+        "props": [], "links": [],
+    }
+    metadata = {
+        "version": "v1.0.0", "title": "Tailored title",
+        "links": [{"href": "../profile.json", "rel": "source-profile"}],
+        "last-modified": "2026-02-01T00:00:00Z",
+        "oscal-version": DEFAULT_OSCAL_VERSION,
+        "props": [{"name": "resolution-tool", "value": "libOSCAL-Java"}],
+        "remarks": "Resolved-only metadata.",
+    }
+    if include_published:
+        metadata["published"] = "2026-02-02T00:00:00Z"
+    resolved = {
+        "metadata": metadata, "uuid": "tailored-uuid",
+        "groups": copy.deepcopy(source["groups"]),
+        "parts": [{"name": "overview", "prose": "Resolved-only content."}],
+    }
+    original = copy.deepcopy(resolved)
+    source_original = copy.deepcopy(source)
+    result = resolver.order_catalog_fields(source, resolved)
+    assert list(result) == ["uuid", "metadata", "groups", "parts"]
+    assert list(result["metadata"]) == [
+        "title", *(["published"] if include_published else []),
+        "last-modified", "version", "oscal-version", "props", "links", "remarks",
+    ]
+    assert result == original
+    assert source == source_original
+
+
 def test_cli_pipeline_and_summary(resolver, scenario, tmp_path, monkeypatch):
     """Validate the profile, resolve it, validate the output, and publish a summary."""
 
@@ -195,6 +233,9 @@ def test_cli_pipeline_and_summary(resolver, scenario, tmp_path, monkeypatch):
     assert result["metadata"]["title"].endswith("Required Tailored Catalog")
     assert result["metadata"]["links"][0]["rel"] == "source-profile"
     assert result["metadata"]["links"][0]["href"].startswith("../profiles/")
+    assert list(result) == ["uuid", "metadata", "groups", "back-matter"]
+    source_order = [key for key in scenario["source"]["metadata"] if key in result["metadata"]]
+    assert list(result["metadata"])[:len(source_order)] == source_order
     assert (output / resolver.SUMMARY_FILE).exists()
 
 
