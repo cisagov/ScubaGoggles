@@ -3,15 +3,27 @@
 name: Generat a Datacontract
 on:
   workflow_dispatch:
-
-permissions:
-  contents: read
+    inputs:
+    # checkov:skip=CKV_GHA_7:Manual inputs are desired.
+    releaseName:
+      description: "Release Name (e.g., 1.0.0)"
+      required: true
+      type: string
+    # Note: This should match __version__ in scubagoggles/__init__.py.
+    version:
+      description: "Release Version (e.g., 1.0.0)"
+      required: true
+      type: string
+    compareHeadRef:
+      description: "Compare head ref (branch, tag, or SHA) for release notes, e.g. main or release/1.0.0. Defaults to the commit SHA of the workflow run."
+      required: false
+      type: string
+      default: ""
 
 permissions: read-all
 
 jobs:
   build-and-deploy:
-    needs: markdown-link-check
     runs-on: ubuntu-latest
     env:
       PYTHON_VERSION: "3.12"
@@ -29,7 +41,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt requirements-test.txt
 
       - name: Package Repo for release
         shell: bash
@@ -56,8 +68,10 @@ jobs:
 
           datacontract test $FOUNDATACONTRACT
 
-          mkdir ./scubagoggles/schemas
+      - name: Upload ODCS artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-output
+          path: $FOUNDATACONTRACT
 
-          mv $FOUNDATACONTRACT ./scubagoggles/schemas/
 
-          mv $FOUNDATACONTRACT ./schemas/
