@@ -47,11 +47,11 @@ baselines:
 outjsonfilename: ScubaResults
 outputactionplanfilename: ActionPlan
 
-# Subject Email Address: This field is used to asssign the email address of a user the service account should act on behalf of. 
+# Subject Email Address: This field is used to assign the email address of a user the service account should act on behalf of. 
 # This user must have the necessary privileges to run scubagoggles. Only applicable when using a service account.
 # subjectemail: <email-address>
 
-# Customer ID: This field is used to asssign the customer ID the tool should run on. 
+# Customer ID: This field is used to assign the customer ID the tool should run on. 
 # Defaults to "my_customer" which will be the domain of the user / service account authenticating.
 customerid: my_customer
 
@@ -77,7 +77,7 @@ quiet: false
 # Silence BOD warnings: This field is used to suppresses warning relating to requirements specific to BOD compliance (e.g., documenting OrgName in the config file).
 silencebodwarnings: false
 
-# Number of UUID characters to truncate: This field is used to asssign how many characters will be truncated 
+# Number of UUID characters to truncate: This field is used to assign how many characters will be truncated 
 # from the report UUID when appended to the end of outjsonfilename. Valid values are 0, 13, 18, 36. Defaults to 18.
 numberofuuidcharacterstotruncate: 18
 
@@ -99,7 +99,7 @@ debug: false
 # =======================
 # This is for the Common Controls product. In some cases, it may be appropriate to specify the number of break glass accounts 
 # to be omitted from the total admin count. For example: When a policy is looking for the total number of break glass accounts in policy GWS.COMMONCONTROLS.6.2.
-# YAML configuration demonstrating specifiying break glass accounts to be
+# YAML configuration demonstrating specifying break glass accounts to be
 # exempt from from an admin count.
 
 # breakglassaccounts: 
@@ -109,7 +109,7 @@ debug: false
 # ============================
 # DNS CONFIGURATION
 # ============================
-# This field is used to asssign IP addresses of DNS resolvers that should be used to retrieve any DNS records required by specific SCuBA policies. Optional; if not provided, the system default will be used. Example: --preferreddnsresolvers 8.8.8.8 8.8.4.4
+# This field is used to assign IP addresses of DNS resolvers that should be used to retrieve any DNS records required by specific SCuBA policies. Optional; if not provided, the system default will be used. Example: --preferreddnsresolvers 8.8.8.8 8.8.4.4
 # This is for the Gmail product. In some cases, it can be helpful to control where those DNS requests are sent to. ScubaGoggles provides two options for configuring how DNS queries are made: preferreddnsresolvers and skipdoh.
 
 # Preferred DNS Resolvers: a list of IP addresses of DNS resolvers that should be used to retrieve any DNS records required by specific SCuBA policies. 
@@ -126,7 +126,7 @@ preferrreddnsresolvers:
 
 # Preferred DoH Servers:  IP addresses or domain names of DoH servers that should be used to retrieve
 # any TXT records, should the traditional DNS queries fail, required by specific SCuBA policies.
-# Default perferred DoH servers are: 1.1.1.1, cloudflare-dns.com, and 2606:4700:4700::1111
+# Default preferred DoH servers are: 1.1.1.1, cloudflare-dns.com, and 2606:4700:4700::1111
 # See PreferredDnsResolvers for the list of applicable policies.
 preferreddohservers: 
   - cloudflare-dns.com
