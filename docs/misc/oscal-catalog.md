@@ -53,7 +53,7 @@ omitted for readability.
       "title": "Google Workspace SCuBA Baselines - OSCAL Catalog",
       "last-modified": "2026-08-18T17:33:09Z",
       "version": "v1.0.0",
-      "oscal-version": "1.2.2"
+      "oscal-version": "1.2.3"
     },
     "groups": [
       {
@@ -113,6 +113,11 @@ omitted for readability.
                   {
                     "name": "last-modified",
                     "value": "November 2025",
+                    "ns": "https://cisa.gov/scuba"
+                  },
+                  {
+                    "name": "bod-25-01-requirement",
+                    "value": "false",
                     "ns": "https://cisa.gov/scuba"
                   },
                   {
@@ -202,6 +207,19 @@ stays readable in GitHub's Markdown view.
 The baseline list comes from `scubagoggles/baselines/README.md`.
 The OSCAL version is defined by `DEFAULT_OSCAL_VERSION` in
 `scubagoggles/scuba_constants.py`.
+The generator currently targets OSCAL 1.2.3. Updating the version constant changes
+the declared OSCAL version, generated filename, and OSCAL reference link; it does
+not automatically enable optional features or rearrange the catalog content.
+The Python validator checks consistency with the configured version, not whether
+NIST has published a newer release. Version updates require an explicit change
+and review of the target OSCAL model, followed by the existing tests and CLI
+checks.
+
+The pinned OSCAL CLI remains at version 3.2.0, which bundles the OSCAL 1.2.1
+model. Its validation result is an additional check against that bundled model,
+not a complete validation against the catalog's declared OSCAL 1.2.3 version.
+No separate version-specific schema validator is configured.
+
 Markdown links copied into OSCAL prose are resolved to absolute GitHub URLs so
 the generated catalog remains portable outside the source repository checkout.
 
@@ -270,6 +288,25 @@ controls.
 This includes `### Resources` links, section overview links, and embedded
 source images such as `<img src="images/MFA.PNG">`.
 
+Policy badge images are replaced with the following properties in the SCuBA
+namespace (`https://cisa.gov/scuba`). Each policy has one value of `"true"` or
+`"false"` for each property.
+
+| Markdown badge | Policy property |
+| --- | --- |
+| BOD 25-01 Requirement | `bod-25-01-requirement` |
+| Automated Check | `automated-check` |
+| Configurable | `configurable` |
+| Log-Based Check | `log-based-check` |
+| Manual | `manual-check` |
+
+The BOD property records whether the individual policy carries the source badge.
+The shared Key Terminology legend and plain-text mentions of BOD 25-01 do not set
+it to `"true"`. A value of `"false"` means that the badge is absent, not a separate
+determination that the policy is outside the directive's scope. For example,
+`gws.commoncontrols.1.1v1` has `bod-25-01-requirement = "true"`, while the unbadged
+`gws.assuredcontrols.1.1v1` has `bod-25-01-requirement = "false"`.
+
 The FedRAMP High mapping property name is
 `nist-sp800-53-rev5-fedramp-high-mapping`.
 
@@ -323,6 +360,9 @@ mechanisms, and the prerequisites describe licensing assumptions.
 The example MITRE ATT&CK links are `T1530`, `T1537`, and `T1589`.
 
 ## Hierarchy and Flattening
+
+The catalog can also be used to [generate OSCAL selection profiles](oscal-profiles.md)
+without reparsing the Markdown baselines.
 
 OSCAL consumers should read inherited context from the containing catalog
 groups. For example, a renderer for `gws.assuredcontrols.1.1v1` should combine
