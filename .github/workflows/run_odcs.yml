@@ -1,6 +1,4 @@
-# Purpose: Generate an ODCS-compliant yaml file
-
-name: Generat a Datacontract
+name: generate a Datacontract
 on:
   workflow_dispatch:
     inputs:
