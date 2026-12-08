@@ -11,10 +11,20 @@ GET_SUPER_ADMIN_CASES = [
             {
                 "orgUnitPath": "/",
                 "primaryEmail": "firstlast@example.com",
+                "suspended": False,
+                "archived": False,
             },
             {
                 "orgUnitPath": "/Sub-OU",
                 "primaryEmail": "firstlast1@example.com",
+                "suspended": True,
+                "archived": False,
+            },
+            {
+                "orgUnitPath": "/Sub-OU-2",
+                "primaryEmail": "firstlast2@example.com",
+                "suspended": False,
+                "archived": True,
             }
         ],
         "get_list_raises": None,
@@ -23,10 +33,20 @@ GET_SUPER_ADMIN_CASES = [
                 {
                     "primaryEmail": "firstlast@example.com",
                     "orgUnitPath": "",
+                    "suspended": False,
+                    "archived": False,
                 },
                 {
                     "primaryEmail": "firstlast1@example.com",
                     "orgUnitPath": "Sub-OU",
+                    "suspended": True,
+                    "archived": False,
+                },
+                {
+                    "primaryEmail": "firstlast2@example.com",
+                    "orgUnitPath": "Sub-OU-2",
+                    "suspended": False,
+                    "archived": True,
                 }
             ]
         },
