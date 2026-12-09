@@ -1,4 +1,4 @@
-package gemini
+package si
 
 import future.keywords
 import data.utils.FailTestOUNonCompliant
@@ -50,11 +50,11 @@ BadGeminiApi03Retention := {
 }
 
 #
-# GWS.GEMINI.3.1
+# GWS.SI.3.1
 #--
 
 test_ConversationHistory_Correct_1 if {
-    PolicyId := GeminiId3_1
+    PolicyId := SIId3_1
     Output := tests with input as GoodGeminiApi03
 
     PassTestResult(PolicyId, Output)
@@ -62,7 +62,7 @@ test_ConversationHistory_Correct_1 if {
 
 test_ConversationHistory_Correct_2 if {
     # History disabled but Gemini app disabled for OU
-    PolicyId := GeminiId3_1
+    PolicyId := SIId3_1
     Output := tests with input as {
         "policies": {
             "topOU": {
@@ -82,7 +82,7 @@ test_ConversationHistory_Correct_2 if {
 }
 
 test_ConversationHistory_Incorrect_1 if {
-    PolicyId := GeminiId3_1
+    PolicyId := SIId3_1
     Output := tests with input as BadGeminiApi03History
 
     failedOU := [{"Name": "topOU",
@@ -92,7 +92,7 @@ test_ConversationHistory_Incorrect_1 if {
 
 test_ConversationHistory_Incorrect_2 if {
     # Child OU override disables conversation history
-    PolicyId := GeminiId3_1
+    PolicyId := SIId3_1
     Output := tests with input as {
         "policies": {
             "topOU": {
@@ -122,11 +122,11 @@ test_ConversationHistory_Incorrect_2 if {
 #--
 
 #
-# GWS.GEMINI.3.2
+# GWS.SI.3.2
 #--
 
 test_ConversationRetention_Correct_1 if {
-    PolicyId := GeminiId3_2
+    PolicyId := SIId3_2
     Output := tests with input as GoodGeminiApi03
 
     PassTestResult(PolicyId, Output)
@@ -134,7 +134,7 @@ test_ConversationRetention_Correct_1 if {
 
 test_ConversationRetention_Correct_2 if {
     # 36 months also meets the minimum of 18 months
-    PolicyId := GeminiId3_2
+    PolicyId := SIId3_2
     Output := tests with input as {
         "policies": {
             "topOU": {
@@ -155,7 +155,7 @@ test_ConversationRetention_Correct_2 if {
 
 test_ConversationRetention_Correct_3 if {
     # Short retention but Gemini app disabled for OU
-    PolicyId := GeminiId3_2
+    PolicyId := SIId3_2
     Output := tests with input as {
         "policies": {
             "topOU": {
@@ -175,7 +175,7 @@ test_ConversationRetention_Correct_3 if {
 }
 
 test_ConversationRetention_Incorrect_1 if {
-    PolicyId := GeminiId3_2
+    PolicyId := SIId3_2
     Output := tests with input as BadGeminiApi03Retention
 
     failedOU := [{"Name": "topOU",
@@ -185,7 +185,7 @@ test_ConversationRetention_Incorrect_1 if {
 
 test_ConversationRetention_Incorrect_2 if {
     # Child OU override sets retention below 18 months
-    PolicyId := GeminiId3_2
+    PolicyId := SIId3_2
     Output := tests with input as {
         "policies": {
             "topOU": {
