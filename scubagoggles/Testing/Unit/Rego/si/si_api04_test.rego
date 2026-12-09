@@ -1,4 +1,4 @@
-package gemini
+package si
 
 import future.keywords
 import data.utils.FailTestOUNonCompliant
@@ -33,11 +33,11 @@ BadGeminiApi04 := {
 }
 
 #
-# GWS.GEMINI.4.1
+# GWS.SI.4.1
 #--
 
 test_ConversationSharing_Correct_1 if {
-    PolicyId := GeminiId4_1
+    PolicyId := SIId4_1
     Output := tests with input as GoodGeminiApi04
 
     PassTestResult(PolicyId, Output)
@@ -45,7 +45,7 @@ test_ConversationSharing_Correct_1 if {
 
 test_ConversationSharing_Correct_2 if {
     # Sharing enabled but Gemini app disabled for OU
-    PolicyId := GeminiId4_1
+    PolicyId := SIId4_1
     Output := tests with input as {
         "policies": {
             "topOU": {
@@ -64,7 +64,7 @@ test_ConversationSharing_Correct_2 if {
 }
 
 test_ConversationSharing_Incorrect_1 if {
-    PolicyId := GeminiId4_1
+    PolicyId := SIId4_1
     Output := tests with input as BadGeminiApi04
 
     failedOU := [{"Name": "topOU",
@@ -74,7 +74,7 @@ test_ConversationSharing_Incorrect_1 if {
 
 test_ConversationSharing_Incorrect_2 if {
     # Sharing via Drive is also non-compliant
-    PolicyId := GeminiId4_1
+    PolicyId := SIId4_1
     Output := tests with input as {
         "policies": {
             "topOU": {
@@ -96,7 +96,7 @@ test_ConversationSharing_Incorrect_2 if {
 
 test_ConversationSharing_Incorrect_3 if {
     # Child OU override enables conversation sharing
-    PolicyId := GeminiId4_1
+    PolicyId := SIId4_1
     Output := tests with input as {
         "policies": {
             "topOU": {
