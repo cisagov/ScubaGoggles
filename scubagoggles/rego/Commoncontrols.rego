@@ -1142,26 +1142,137 @@ if {
 
 CommonControlsId6_2 := utils.PolicyIdWithSuffix("GWS.COMMONCONTROLS.6.2")
 
+AccountNoun6_2(1) := "account"
+AccountNoun6_2(Count) := "accounts" if Count != 1
+
+ThereIsAre6_2(1) := "is"
+ThereIsAre6_2(Count) := "are" if Count != 1
+
+DisabledCountWord6_2(1) := "one"
+DisabledCountWord6_2(Count) := format_int(Count, 10) if Count != 1
+
+# "There is also one suspended super admin account: a@example.com"
+DisabledAccountsClause6_2(Kind, Emails) := sprintf(
+    "There %s also %s %s super admin %s: %s",
+    [
+        ThereIsAre6_2(count(Emails)),
+        DisabledCountWord6_2(count(Emails)),
+        Kind,
+        AccountNoun6_2(count(Emails)),
+        concat(", ", sort(Emails))
+    ]
+)
+
+ActiveSuperAdminsDetails6_2(ActiveAdmins) := sprintf(
+    "There %s %d active super admin %s: %s.",
+    [
+        ThereIsAre6_2(count(ActiveAdmins)),
+        count(ActiveAdmins),
+        AccountNoun6_2(count(ActiveAdmins)),
+        concat(", ", sort(ActiveAdmins))
+    ]
+) if {
+    count(ActiveAdmins) > 0
+}
+
+ActiveSuperAdminsDetails6_2(ActiveAdmins) := "There are 0 active super admin accounts." if {
+    count(ActiveAdmins) == 0
+}
+
+# Disabled-account sentences only (no "Note:" wrapper). Empty when none.
+DisabledSuperAdminsDetails6_2(SuspendedAdmins, ArchivedAdmins) := "" if {
+    count(SuspendedAdmins) == 0
+    count(ArchivedAdmins) == 0
+}
+
+DisabledSuperAdminsDetails6_2(SuspendedAdmins, ArchivedAdmins) := concat("", [
+    DisabledAccountsClause6_2("suspended", SuspendedAdmins),
+    ". "
+]) if {
+    count(SuspendedAdmins) > 0
+    count(ArchivedAdmins) == 0
+}
+
+DisabledSuperAdminsDetails6_2(SuspendedAdmins, ArchivedAdmins) := concat("", [
+    DisabledAccountsClause6_2("archived", ArchivedAdmins),
+    ". "
+]) if {
+    count(SuspendedAdmins) == 0
+    count(ArchivedAdmins) > 0
+}
+
+DisabledSuperAdminsDetails6_2(SuspendedAdmins, ArchivedAdmins) := concat("", [
+    DisabledAccountsClause6_2("suspended", SuspendedAdmins),
+    ". There ",
+    ThereIsAre6_2(count(ArchivedAdmins)),
+    " also ",
+    DisabledCountWord6_2(count(ArchivedAdmins)),
+    " archived super admin ",
+    AccountNoun6_2(count(ArchivedAdmins)),
+    ": ",
+    concat(", ", sort(ArchivedAdmins)),
+    ". "
+]) if {
+    count(SuspendedAdmins) > 0
+    count(ArchivedAdmins) > 0
+}
+
+# Single Note that includes any disabled-account text plus break-glass guidance.
+SuperAdminsNotes6_2(SuspendedAdmins, ArchivedAdmins, BreakGlassAccounts) := concat("", [
+    " <i>Note: ",
+    DisabledSuperAdminsDetails6_2(SuspendedAdmins, ArchivedAdmins),
+    "Exceptions are allowed for \"break glass\" super admin accounts. ",
+    "\"Break glass\" accounts can be specified in a config file. ",
+    format_int(count(BreakGlassAccounts), 10),
+    " break glass accounts are currently configured.<i>"
+])
+
 tests contains {
     "PolicyId": CommonControlsId6_2,
     "Prerequisites": ["directory/v1/users/list"],
     "Criticality": "Shall",
     "ReportDetails": concat("", [
-        concat("", ["The following super admins are configured: ", concat(", ", SuperAdmins)]),
-        ". <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
-        "\"Break glass\" accounts can be specified in a config file. ",
-        format_int(count(BreakGlassAccounts), 10),
-        " break glass accounts are currently configured.<i>"
+        ActiveSuperAdminsDetails6_2(ActiveAdmins),
+        SuperAdminsNotes6_2(SuspendedAdmins, ArchivedAdmins, BreakGlassAccounts)
     ]),
-    "ActualValue": SuperAdmins,
+    "ActualValue": {
+        "active": ActiveAdmins,
+        "suspended": SuspendedAdmins,
+        "archived": ArchivedAdmins
+    },
     "RequirementMet": Status,
     "NoSuchEvent": false
 }
 if {
-    SuperAdmins := {Admin.primaryEmail | some Admin in input.super_admins}
+    # Prefer archived over suspended when both are true so each account is
+    # reported in only one disabled category.
+    ArchivedAdmins := {
+        Admin.primaryEmail |
+        some Admin in input.super_admins
+        Admin.archived == true
+    }
+    SuspendedAdmins := {
+        Admin.primaryEmail |
+        some Admin in input.super_admins
+        Admin.suspended == true
+        not ArchivedAdmins[Admin.primaryEmail]
+    }
+    ActiveAdmins := {
+        Admin.primaryEmail |
+        some Admin in input.super_admins
+        not SuspendedAdmins[Admin.primaryEmail]
+        not ArchivedAdmins[Admin.primaryEmail]
+    }
     BreakGlassAccounts := {account | some account in input.break_glass_accounts}
-    filterBreakGlassAccounts := {admin | some admin in SuperAdmins; not BreakGlassAccounts[admin]}
-    Conditions := {count(filterBreakGlassAccounts) >= 2, count(filterBreakGlassAccounts) <= 8}
+    filterBreakGlassAccounts := {
+        admin |
+        some admin in ActiveAdmins
+        not BreakGlassAccounts[admin]
+    }
+    Conditions := {
+        count(filterBreakGlassAccounts) >= 2,
+        count(filterBreakGlassAccounts) <= 8
+    }
     Status := (false in Conditions) == false
 }
 #--

@@ -230,9 +230,9 @@ test_Count_Correct_V1 if {
     RuleOutput[0].RequirementMet
     not RuleOutput[0].NoSuchEvent
     RuleOutput[0].ReportDetails == concat("", [
-        "The following super admins are configured: ",
-        "admin1@example.org, admin2@example.org. ",
-        "<i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
+        "There are 2 active super admin accounts: ",
+        "admin1@example.org, admin2@example.org.",
+        " <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
         "\"Break glass\" accounts can be specified in a config file. ",
         "0 break glass accounts are currently configured.<i>"
     ])
@@ -263,9 +263,9 @@ test_Count_Correct_V2 if {
     RuleOutput[0].RequirementMet
     not RuleOutput[0].NoSuchEvent
     RuleOutput[0].ReportDetails == concat("", [
-        "The following super admins are configured: ",
-        "admin1@example.org, admin2@example.org, admin3@example.org. ",
-        "<i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
+        "There are 3 active super admin accounts: ",
+        "admin1@example.org, admin2@example.org, admin3@example.org.",
+        " <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
         "\"Break glass\" accounts can be specified in a config file. ",
         "0 break glass accounts are currently configured.<i>"
     ])
@@ -316,7 +316,7 @@ test_Count_Correct_V3 if {
     RuleOutput[0].RequirementMet
     not RuleOutput[0].NoSuchEvent
     RuleOutput[0].ReportDetails == concat("", [
-        "The following super admins are configured: ",
+        "There are 8 active super admin accounts: ",
         "admin1@example.org, admin2@example.org, admin3@example.org, admin4@example.org, ",
         "admin5@example.org, admin6@example.org, admin7@example.org, admin8@example.org.",
         " <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
@@ -374,9 +374,10 @@ test_Count_Incorrect_V1 if {
     not RuleOutput[0].RequirementMet
     not RuleOutput[0].NoSuchEvent
     RuleOutput[0].ReportDetails == concat("", [
-        "The following super admins are configured: ",
-        "admin1@example.org, admin2@example.org, admin3@example.org, admin4@example.org, admin5@example.org, ",
-        "admin6@example.org, admin7@example.org, admin8@example.org, admin9@example.org.",
+        "There are 9 active super admin accounts: ",
+        "admin1@example.org, admin2@example.org, admin3@example.org, admin4@example.org, ",
+        "admin5@example.org, admin6@example.org, admin7@example.org, admin8@example.org, ",
+        "admin9@example.org.",
         " <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
         "\"Break glass\" accounts can be specified in a config file. ",
         "0 break glass accounts are currently configured.<i>"
@@ -384,7 +385,7 @@ test_Count_Incorrect_V1 if {
 }
 
 test_Count_Incorrect_V2 if {
-    # 1 super admins
+    # 1 super admin
     PolicyId := CommonControlsId6_2
     Output := tests with input as {
         "super_admins": [
@@ -400,8 +401,173 @@ test_Count_Incorrect_V2 if {
     not RuleOutput[0].RequirementMet
     not RuleOutput[0].NoSuchEvent
     RuleOutput[0].ReportDetails == concat("", [
-        "The following super admins are configured: ",
-        "admin1@example.org. <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
+        "There is 1 active super admin account: admin1@example.org.",
+        " <i>Note: Exceptions are allowed for \"break glass\" super admin accounts. ",
+        "\"Break glass\" accounts can be specified in a config file. ",
+        "0 break glass accounts are currently configured.<i>"
+    ])
+}
+
+test_Count_Correct_ExcludesDisabled if {
+    # 2 active + suspended/archived disabled accounts; disabled must not affect the count
+    PolicyId := CommonControlsId6_2
+    Output := tests with input as {
+        "super_admins": [
+            {
+                "primaryEmail": "admin1@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin2@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "suspended@example.org",
+                "orgUnitPath": "",
+                "suspended": true,
+                "archived": false
+            },
+            {
+                "primaryEmail": "archived@example.org",
+                "orgUnitPath": "",
+                "suspended": true,
+                "archived": true
+            }
+        ]
+    }
+
+    RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
+    count(RuleOutput) == 1
+    RuleOutput[0].RequirementMet
+    not RuleOutput[0].NoSuchEvent
+    RuleOutput[0].ReportDetails == concat("", [
+        "There are 2 active super admin accounts: ",
+        "admin1@example.org, admin2@example.org.",
+        " <i>Note: There is also one suspended super admin account: suspended@example.org. ",
+        "There is also one archived super admin account: archived@example.org. ",
+        "Exceptions are allowed for \"break glass\" super admin accounts. ",
+        "\"Break glass\" accounts can be specified in a config file. ",
+        "0 break glass accounts are currently configured.<i>"
+    ])
+}
+
+test_Count_Correct_SuspendedOnlyNote if {
+    # Disabled suspended accounts are noted; without them the active count would fail
+    PolicyId := CommonControlsId6_2
+    Output := tests with input as {
+        "super_admins": [
+            {
+                "primaryEmail": "admin1@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin2@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin3@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin4@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin5@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin6@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin7@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "admin8@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": false
+            },
+            {
+                "primaryEmail": "suspended1@example.org",
+                "orgUnitPath": "",
+                "suspended": true,
+                "archived": false
+            },
+            {
+                "primaryEmail": "suspended2@example.org",
+                "orgUnitPath": "",
+                "suspended": true,
+                "archived": false
+            }
+        ]
+    }
+
+    RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
+    count(RuleOutput) == 1
+    RuleOutput[0].RequirementMet
+    not RuleOutput[0].NoSuchEvent
+    RuleOutput[0].ReportDetails == concat("", [
+        "There are 8 active super admin accounts: ",
+        "admin1@example.org, admin2@example.org, admin3@example.org, admin4@example.org, ",
+        "admin5@example.org, admin6@example.org, admin7@example.org, admin8@example.org.",
+        " <i>Note: There are also 2 suspended super admin accounts: ",
+        "suspended1@example.org, suspended2@example.org. ",
+        "Exceptions are allowed for \"break glass\" super admin accounts. ",
+        "\"Break glass\" accounts can be specified in a config file. ",
+        "0 break glass accounts are currently configured.<i>"
+    ])
+}
+
+test_Count_Incorrect_OnlyDisabledAdmins if {
+    # Only disabled super admins should not satisfy the minimum active count
+    PolicyId := CommonControlsId6_2
+    Output := tests with input as {
+        "super_admins": [
+            {
+                "primaryEmail": "suspended@example.org",
+                "orgUnitPath": "",
+                "suspended": true,
+                "archived": false
+            },
+            {
+                "primaryEmail": "archived@example.org",
+                "orgUnitPath": "",
+                "suspended": false,
+                "archived": true
+            }
+        ]
+    }
+
+    RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
+    count(RuleOutput) == 1
+    not RuleOutput[0].RequirementMet
+    not RuleOutput[0].NoSuchEvent
+    RuleOutput[0].ReportDetails == concat("", [
+        "There are 0 active super admin accounts.",
+        " <i>Note: There is also one suspended super admin account: suspended@example.org. ",
+        "There is also one archived super admin account: archived@example.org. ",
+        "Exceptions are allowed for \"break glass\" super admin accounts. ",
         "\"Break glass\" accounts can be specified in a config file. ",
         "0 break glass accounts are currently configured.<i>"
     ])
