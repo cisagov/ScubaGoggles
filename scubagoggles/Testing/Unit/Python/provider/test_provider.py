@@ -1350,11 +1350,11 @@ class TestProvider:
             "organizational_units": {"organizationUnits": []},
             "organizational_unit_names": ["", "Root OU"],
         }
-        product_logs = {"gemini": [{"id": "1"}]}
+        product_logs = {"si": [{"id": "1"}]}
         assembled = {
             **ou_data,
             "policies": {"policy": True},
-            "gemini_logs": {"items": [{"id": "1"}]},
+            "si_logs": {"items": [{"id": "1"}]},
             "tenant_info": {"ID": "t1"},
         }
 
@@ -1379,10 +1379,10 @@ class TestProvider:
         provider._unsuccessful_calls = set()
         provider._missing_policies = set()
 
-        result = provider.call_gws_providers(["gemini"], quiet=True)
+        result = provider.call_gws_providers(["si"], quiet=True)
 
         collect_ous.assert_called_once_with()
-        collect_logs.assert_called_once_with(["gemini"], True)
+        collect_logs.assert_called_once_with(["si"], True)
         assemble.assert_called_once()
         assert assemble.call_args.args[0]["policies"] == {"policy": True}
         assert assemble.call_args.args[1] == product_logs
@@ -1390,4 +1390,4 @@ class TestProvider:
         assert result["successful_calls"] == ["ok"]
         assert result["unsuccessful_calls"] == []
         assert result["missing_policies"] == []
-        assert result["gemini_logs"] == {"items": [{"id": "1"}]}
+        assert result["si_logs"] == {"items": [{"id": "1"}]}

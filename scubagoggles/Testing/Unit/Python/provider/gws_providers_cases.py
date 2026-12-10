@@ -40,18 +40,18 @@ COLLECT_ORGANIZATIONAL_UNITS_CASES = [
 COLLECT_GWS_LOGS_CASES = [
     # Successful log collection for a single product/event
     {
-        "products": ["gemini"],
+        "products": ["si"],
         "get_gws_logs_side_effect": [
-            {"gemini": [{"id": "log1"}]},
-            {"gemini": [{"id": "log2"}]},
-            {"gemini": [{"id": "log3"}]},
+            {"si": [{"id": "log1"}]},
+            {"si": [{"id": "log2"}]},
+            {"si": [{"id": "log3"}]},
         ],
         "get_gws_logs_raises": None,
         "expect_warning": False,
         "expect_success_call": True,
         "expect_unsuccessful_call": False,
         "expected": {
-            "gemini": [
+            "si": [
                 {"id": "log1"},
                 {"id": "log2"},
                 {"id": "log3"},
