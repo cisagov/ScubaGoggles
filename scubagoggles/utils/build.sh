@@ -185,7 +185,7 @@ datacontract import json --source $FOUNDJSON --json-schema NULL --output scubago
 FOUNDATACONTRACT=$(find ./ -type f -name "scubagoggles_sample_report_datacontract.yaml")
 echo "$FOUNDATACONTRACT"
 
-# yq -i 'del(.. | select(has("format") and .format == "email") | .format)' $FOUNDATACONTRACT
+yq -i 'del(.. | select(has("format") and .format == "email") | .format)' $FOUNDATACONTRACT
 
 datacontract test $FOUNDATACONTRACT
 
