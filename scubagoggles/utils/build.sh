@@ -179,7 +179,7 @@ pip install -e .
 FOUNDJSON=$(find ./scubagoggles/sample-report -type f -name "ScubaResults_*.json")
 echo "$FOUNDJSON"
 
-datacontract import json --source $FOUNDJSON --json-schema NULL --output scubagoggles_sample_report_datacontract.yaml
+datacontract import json --source $FOUNDJSON --output scubagoggles_sample_report_datacontract.yaml
 
 FOUNDATACONTRACT=$(find ./ -type f -name "scubagoggles_sample_report_datacontract.yaml")
 echo "$FOUNDATACONTRACT"
