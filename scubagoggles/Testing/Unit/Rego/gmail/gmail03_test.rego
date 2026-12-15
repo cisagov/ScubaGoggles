@@ -71,7 +71,7 @@ test_SPF_Correct_V3 if {
     PassTestResultWithMessage(PolicyId, Output, Gmail3SuccessMessage)
 }
 
-test_SPF_Incorrect_V1 if {
+test_SPF_Correct_V4 if {
     # Test softfail
     PolicyId := GmailId3_1
     Output := tests with input as {
@@ -84,10 +84,10 @@ test_SPF_Incorrect_V1 if {
         "domains": ["test.name"]
     }
 
-    FailTestResult(PolicyId, Output, Gmail3FailMessage("test.name", NoHardFailMsg))
+    PassTestResultWithMessage(PolicyId, Output, Gmail3SuccessMessage)
 }
 
-test_SPF_Incorrect_V2 if {
+test_SPF_Incorrect_V1 if {
     # Test SPF when there's multiple domains and only one is correct
     PolicyId := GmailId3_1
     Output := tests with input as {
@@ -107,7 +107,7 @@ test_SPF_Incorrect_V2 if {
     FailTestResult(PolicyId, Output, Gmail3FailMessage("test2.name", NoAnsMsg))
 }
 
-test_SPF_Incorrect_V3 if {
+test_SPF_Incorrect_V2 if {
     # Test SPF when there's only one domain and it's wrong
     PolicyId := GmailId3_1
     Output := tests with input as {
@@ -124,7 +124,7 @@ test_SPF_Incorrect_V3 if {
 }
 #--
 
-test_SPF_Incorrect_V4 if {
+test_SPF_Incorrect_V3 if {
     # Test no "all" mechanism
     PolicyId := GmailId3_1
     Output := tests with input as {
@@ -140,7 +140,7 @@ test_SPF_Incorrect_V4 if {
     FailTestResult(PolicyId, Output, Gmail3FailMessage("test.name", NoHardFailMsg))
 }
 
-test_SPF_Incorrect_V5 if {
+test_SPF_Incorrect_V4 if {
     # Fail if multiple records
     PolicyId := GmailId3_1
     Output := tests with input as {
@@ -155,5 +155,37 @@ test_SPF_Incorrect_V5 if {
 
     failMsg := "More than one record found."
     FailTestResult(PolicyId, Output, Gmail3FailMessage("test.name", failMsg))
+}
+
+test_SPF_Incorrect_V5 if {
+    # Test "+all" mechanism
+    PolicyId := GmailId3_1
+    Output := tests with input as {
+        "spf_records": [
+            {
+                "domain": "test.name",
+                "rdata": ["v=spf1 include:_spf.google.com +all"]
+            }
+        ],
+        "domains": ["test.name"]
+    }
+
+    FailTestResult(PolicyId, Output, Gmail3FailMessage("test.name", NoHardFailMsg))
+}
+
+test_SPF_Incorrect_V5 if {
+    # Test "+all" mechanism with redirect
+    PolicyId := GmailId3_1
+    Output := tests with input as {
+        "spf_records": [
+            {
+                "domain": "test.name",
+                "rdata": ["v=spf1 include:_spf.google.com redirect=_spf.example.com +all"]
+            }
+        ],
+        "domains": ["test.name"]
+    }
+
+    FailTestResult(PolicyId, Output, Gmail3FailMessage("test.name", NoHardFailMsg))
 }
 #--

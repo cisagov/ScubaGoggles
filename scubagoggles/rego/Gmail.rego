@@ -151,25 +151,50 @@ SpfDetails(dnsResponse) := sprintf("<li>\n  %s: %s\n</li>\n",
                                    [QueryNameBuilder(dnsResponse),
                                     QueryResultBuilder(dnsResponse)])
 
+
 # Loop through domains and save the details for domains without proper SPF records
+
+# Case where a domain has no SPF record at all
 DomainsWithoutSpf contains details if {
     some DNSResponse in input.spf_records
     count(DNSResponse.rdata) == 0
     details := SpfDetails(DNSResponse)
 }
 
+# Case where a domain has multiple SPF records; domains can only have 1 SPF record. If multiple are returned, all are
+# discarded
 DomainsWithoutSpf contains details if {
     some DNSResponse in input.spf_records
     count(DNSResponse.rdata) > 1
     details := SpfDetails(DNSResponse)
 }
 
+ArrayContains(Array, Element) if {
+    Set := {e | some e in Array}
+    Set[Element]
+}
+
+SpfCompliant(Record) := true if {
+    Terms := split(Record, " ")
+    print(Terms)
+    ArrayContains(Terms, "-all")
+} else := true if {
+    Terms := split(Record, " ")
+    ArrayContains(Terms, "~all")
+} else := true if {
+    contains(Record, "redirect=")
+    Terms := split(Record, " ")
+    not ArrayContains(Terms, "+all")
+    not ArrayContains(Terms, "?all")
+    not ArrayContains(Terms, "all")
+} else := false
+
+# Case where a domain has exactly 1 SPF record
 DomainsWithoutSpf contains details if {
     some DNSResponse in input.spf_records
     count(DNSResponse.rdata) == 1
     spfRecord := DNSResponse.rdata[0]
-    not endswith(spfRecord, "-all")
-    not contains(spfRecord, "redirect")
+    not SpfCompliant(spfRecord)
     details := SpfDetails(DNSResponse)
 }
 
