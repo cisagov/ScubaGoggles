@@ -173,7 +173,7 @@ test_SPF_Incorrect_V5 if {
     FailTestResult(PolicyId, Output, Gmail3FailMessage("test.name", NoHardFailMsg))
 }
 
-test_SPF_Incorrect_V5 if {
+test_SPF_Incorrect_V6 if {
     # Test "+all" mechanism with redirect
     PolicyId := GmailId3_1
     Output := tests with input as {

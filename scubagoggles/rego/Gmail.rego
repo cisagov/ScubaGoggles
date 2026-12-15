@@ -176,7 +176,6 @@ ArrayContains(Array, Element) if {
 
 SpfCompliant(Record) := true if {
     Terms := split(Record, " ")
-    print(Terms)
     ArrayContains(Terms, "-all")
 } else := true if {
     Terms := split(Record, " ")
