@@ -30,6 +30,8 @@
 set -e
 shopt -s expand_aliases
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 gitTag=
 outDir="$PWD"
 scubaGogglesGit='git@github.com:cisagov/ScubaGoggles.git'
@@ -177,22 +179,18 @@ pip install -r requirements.txt -r requirements-test.txt
 pip install -e .
 
 FOUNDJSON=$(find ./scubagoggles/sample-report -type f -name "ScubaResults_*.json")
-echo "$FOUNDJSON"
 
-# genson -s $FOUNDJSON
-datacontract import json --source $FOUNDJSON --json-schema NULL --output scubagoggles_sample_report_datacontract.yaml
+dataContractFile='scubagoggles_sample_report_datacontract.yaml'
 
-FOUNDATACONTRACT=$(find ./ -type f -name "scubagoggles_sample_report_datacontract.yaml")
-echo "$FOUNDATACONTRACT"
+datacontract import json --source "$FOUNDJSON" --output "$dataContractFile"
 
-yq -i 'del(.. | select(has("format") and .format == "email") | .format)' $FOUNDATACONTRACT
+python "${SCRIPT_DIR}/remove_email_format.py" --overwrite "$dataContractFile"
 
-datacontract test $FOUNDATACONTRACT
+datacontract test "$dataContractFile"
 
-mkdir schemas
+mkdir scubagoggles/schemas
 
-mv $FOUNDATACONTRACT ./schemas/
-mv ./schemas ./scubagoggles/
+mv "$dataContractFile" scubagoggles/schemas
 
 echo "$buildPfx Build distribution files..."
 
