@@ -58,6 +58,28 @@ test_DMARC_Correct_V2 if {
     RuleOutput[0].ReportDetails == concat(" ", ["Requirement met.", DNSLink])
 }
 
+test_DMARC_Correct_V3 if {
+    # Test DMARC when there's whitespace in the DMARC record
+    PolicyId := GmailId4_1
+    Output := tests with input as {
+        "dmarc_records": [
+            {
+                "domain": "test.name",
+                "rdata": [
+                    "v = DMARC1; p = reject  ; pct=100; rua=mailto:DMARC@hq.dhs.gov, mailto:reports@dmarc.cyber.dhs.gov"
+                ]
+            }
+        ],
+        "domains": ["test.name"]
+    }
+
+    RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
+    count(RuleOutput) == 1
+    RuleOutput[0].RequirementMet
+    not RuleOutput[0].NoSuchEvent
+    RuleOutput[0].ReportDetails == concat(" ", ["Requirement met.", DNSLink])
+}
+
 test_DMARC_Incorrect_V1 if {
     # Test DMARC when there's multiple domains and only one is correct
     PolicyId := GmailId4_1
@@ -314,6 +336,35 @@ test_DMARCMessageReject_Correct_V5 if {
     RuleOutput[0].ReportDetails == concat(" ", ["Requirement met.", DNSLink])
 }
 
+test_DMARCMessageReject_Correct_V6 if {
+    # Test DMARC when REJECT is capitalized
+    PolicyId := GmailId4_2
+    Output := tests with input as {
+        "dmarc_records": [
+            {
+                "domain": "test.name",
+                "rdata": [
+                    "v=DMARC1; p=REJECT;"
+                ],
+                "log": [
+                    {
+                        "query_name": "_dmarc.test1.name",
+                        "query_method": "traditional",
+                        "query_result": "Query returned 1 txt records",
+                        "query_answers": ["v=DMARC1; p=REJECT;"]
+                    }
+                ]
+            }
+        ],
+        "domains": ["test.name"]
+    }
+
+    RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
+    count(RuleOutput) == 1
+    RuleOutput[0].RequirementMet
+    not RuleOutput[0].NoSuchEvent
+    RuleOutput[0].ReportDetails == concat(" ", ["Requirement met.", DNSLink])
+}
 
 test_DMARCMessageReject_Incorrect_V1 if {
     # Test DMARC when there's multiple domains and only one is correct

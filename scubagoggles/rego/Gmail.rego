@@ -209,16 +209,53 @@ if {
 
 GmailId4_1 := utils.PolicyIdWithSuffix("GWS.GMAIL.4.1")
 
+StandardizeDmarcTag(Tag) := "" if {
+    # If the DMARC record has a trailing ";", the split function will return an empty string "tag",
+    # return this as is
+    Tag == ""
+} else := Standardized if {
+    # The v tag is case-sensitive so don't mess with its capitalization
+    Parts := split(Tag, "=")
+    TagName := Parts[0]
+    Value := Parts[1]
+    TagName == "v"
+    Standardized := concat("=", [TagName, Value])
+} else := Standardized if {
+    # All other tag values are case insensitive so lowercase them to ensure consistent processing
+    Parts := split(Tag, "=")
+    TagName := Parts[0]
+    Value := Parts[1]
+    TagName != "v"
+    Standardized := concat("=", [TagName, lower(Value)])
+}
+
+StandardizeDmarcRecord(RecordContents) := Standardized if {
+    # Per the RFC spec, the equals sign and semicolon deliminators can be surounded by 0 or more
+    # space or horizontal tab characters on either side (see
+    # https://www.rfc-editor.org/info/rfc9989/#section-4.8). Strip out those characters to
+    # ensure consistent parsing.
+    StandardizedEquals := regex.replace(RecordContents, `[ \t]*=[ \t]*`, "=")
+    StandardizedSemicolon := regex.replace(StandardizedEquals, `[ \t]*;[ \t]*`, ";")
+    # With the exception of the v tag, all tags are case-insensitive, so lowercase them to ensure
+    # consistent handling.
+    Tags := split(StandardizedSemicolon, ";")
+    StandardizedTags = concat(";", [StandardizeDmarcTag(Tag) | some Tag in Tags])
+    # The final semicolon is optional but our logic below counts on it being there, so append a
+    # semicolon. This will result in double semicolons in some cases, but that will not mess up the
+    # Rego check.
+    Standardized := concat("", [StandardizedTags, ";"])
+}
+
 # Not applicable at OU or Group level
 DomainsWithDmarc contains DmarcRecord.domain if {
     some DmarcRecord in input.dmarc_records
-    ValidAnswers := [Answer | some Answer in DmarcRecord.rdata; startswith(Answer, "v=DMARC1;")]
+    ValidAnswers := [Answer | some Answer in DmarcRecord.rdata; startswith(StandardizeDmarcRecord(Answer), "v=DMARC1;")]
     count(ValidAnswers) == 1
 }
 
 DomainsWithMultipleDmarc contains DmarcRecord.domain if {
     some DmarcRecord in input.dmarc_records
-    ValidAnswers := [Answer | some Answer in DmarcRecord.rdata; startswith(Answer, "v=DMARC1;")]
+    ValidAnswers := [Answer | some Answer in DmarcRecord.rdata; startswith(StandardizeDmarcRecord(Answer), "v=DMARC1;")]
     count(ValidAnswers) > 1
 }
 
@@ -273,37 +310,24 @@ GmailId4_2 := utils.PolicyIdWithSuffix("GWS.GMAIL.4.2")
 # If the author domain published it, the final query name from the log will be equal to "_dmarc" +
 # the domain name.
 
-StandarizeDmarcRecord(RecordContents) := Standardized if {
-    # Per the RFC spec, the equals sign and semicolon deliminators can be surounded by 0 or more
-    # space or horizontal tab characters on either side (see
-    # https://www.rfc-editor.org/info/rfc9989/#section-4.8). Strip out those characters to
-    # ensure consistent parsing.
-    StandardizedEquals := regex.replace(RecordContents, `[ \t]*=[ \t]*`, "=")
-    StandardizedSemicolon := regex.replace(StandardizedEquals, `[ \t]*;[ \t]*`, ";")
-    # The final semicolon is optional but our logic below counts on it being there, so append a
-    # semicolon. This will result in double semicolons in some cases, but that will not mess up the
-    # Rego check.
-    Standardized := concat("", [StandardizedSemicolon, ";"])
-}
-
 AuthorDomainCompliant(DmarcRecord) := true if {
     FinalQname := DmarcRecord.log[count(DmarcRecord.log)-1].query_name
     FinalQname == concat("", ["_dmarc.", DmarcRecord.domain])
     some Rdata in DmarcRecord.rdata
-    contains(StandarizeDmarcRecord(Rdata), ";p=reject;")
+    contains(StandardizeDmarcRecord(Rdata), ";p=reject;")
 } else := false
 
 ParentDomainCompliant(DmarcRecord) := true if {
     FinalQname := DmarcRecord.log[count(DmarcRecord.log)-1].query_name
     FinalQname != concat("", ["_dmarc.", DmarcRecord.domain])
     some Rdata in DmarcRecord.rdata
-    contains(StandarizeDmarcRecord(Rdata), ";sp=reject;")
+    contains(StandardizeDmarcRecord(Rdata), ";sp=reject;")
 } else := true if {
     FinalQname := DmarcRecord.log[count(DmarcRecord.log)-1].query_name
     FinalQname != concat("", ["_dmarc.", DmarcRecord.domain])
     some Rdata in DmarcRecord.rdata
-    not contains(StandarizeDmarcRecord(Rdata), ";sp=")
-    contains(StandarizeDmarcRecord(Rdata), ";p=reject;")
+    not contains(StandardizeDmarcRecord(Rdata), ";sp=")
+    contains(StandardizeDmarcRecord(Rdata), ";p=reject;")
 } else := false
 
 DomainsWithPreject contains DmarcRecord.domain if {
