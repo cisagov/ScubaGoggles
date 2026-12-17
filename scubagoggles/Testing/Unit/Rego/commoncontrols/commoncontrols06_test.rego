@@ -409,7 +409,7 @@ test_Count_Incorrect_V2 if {
 }
 
 test_Count_Correct_ExcludesDisabled if {
-    # 2 active + suspended/archived disabled accounts; disabled must not affect the count
+    # 2 active + 1 suspended + 1 both suspended and archived
     PolicyId := CommonControlsId6_2
     Output := tests with input as {
         "super_admins": [
