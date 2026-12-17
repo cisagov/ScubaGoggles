@@ -456,7 +456,7 @@ test_Count_Correct_ExcludesDisabled if {
 }
 
 test_Count_Correct_SuspendedOnlyNote if {
-    # Disabled suspended accounts are noted; without them the active count would fail
+    # 8 active + 2 suspended: counting the suspended accounts would exceed the max of 8
     PolicyId := CommonControlsId6_2
     Output := tests with input as {
         "super_admins": [
