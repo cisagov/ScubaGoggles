@@ -403,11 +403,12 @@ GmailId4_4 := utils.PolicyIdWithSuffix("GWS.GMAIL.4.4")
 DomainsWithAgencyContact contains DmarcRecord.domain if {
     some DmarcRecord in input.dmarc_records
     some Rdata in DmarcRecord.rdata
+    StandardizedRecord = StandardizeDmarcRecord(Rdata)
     DmarcRecord.domain in DomainsWithDmarc
 
     # splits the DMARC record into semicolon-separated tags
     parts := [trim(part, " ") |
-        some part in split(Rdata, ";")
+        some part in split(StandardizedRecord, ";")
         trim(part, " ") != ""
     ]
 

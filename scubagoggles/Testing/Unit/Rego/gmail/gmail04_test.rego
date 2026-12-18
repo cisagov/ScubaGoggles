@@ -715,7 +715,7 @@ test_DMARCAgencyPOC_Correct_V1 if {
                 "domain": "test.name",
                 "rdata": [
                     concat("", [
-                        "v=DMARC1; p=reject; pct=100; ",
+                        "v= DMARC1; p=reject; pct=100; ",
                         "rua=mailto:DMARC@hq.dhs.gov, ",
                         "mailto:reports@dmarc.cyber.dhs.gov; ",
                         "ruf=mailto:forensics@dhs.gov",
@@ -762,6 +762,33 @@ test_DMARCAgencyPOC_Correct_V2 if {
             }
         ],
         "domains": ["test1.name", "test2.name"]
+    }
+
+    RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
+    count(RuleOutput) == 1
+    RuleOutput[0].RequirementMet
+    not RuleOutput[0].NoSuchEvent
+    RuleOutput[0].ReportDetails == concat(" ", ["Requirement met.", DNSLink])
+}
+
+test_DMARCAgencyPOC_Correct_V3 if {
+    # Test DMARC when there's extra whitespace around the equals
+    PolicyId := GmailId4_4
+    Output := tests with input as {
+        "dmarc_records": [
+            {
+                "domain": "test.name",
+                "rdata": [
+                    concat("", [
+                        "v= DMARC1; p=reject; pct=100; ",
+                        "rua = mailto:DMARC@hq.dhs.gov, ",
+                        "mailto:reports@dmarc.cyber.dhs.gov; ",
+                        "ruf=mailto:forensics@dhs.gov",
+                    ])
+                ]
+            }
+        ],
+        "domains": ["test.name"]
     }
 
     RuleOutput := [Result | some Result in Output; Result.PolicyId == PolicyId]
