@@ -650,7 +650,14 @@ class Provider:
                 # strip out the leading '/'
                 org_unit = org_unit[1:] if org_unit.startswith('/') else org_unit
                 email = user['primaryEmail']
-                admins.append({'primaryEmail': email, 'orgUnitPath': org_unit})
+                admins.append({
+                    'primaryEmail': email,
+                    'orgUnitPath': org_unit,
+                    # Include status so COMMONCONTROLS.6.2 can exclude disabled
+                    # accounts from the count while still reporting them.
+                    'suspended': bool(user.get('suspended', False)),
+                    'archived': bool(user.get('archived', False)),
+                })
             self._successful_calls.add(ApiReference.LIST_USERS.value)
             return {'super_admins': admins}
         except Exception as exc:
