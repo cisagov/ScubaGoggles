@@ -30,6 +30,8 @@
 set -e
 shopt -s expand_aliases
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 gitTag=
 outDir="$PWD"
 scubaGogglesGit='git@github.com:cisagov/ScubaGoggles.git'
@@ -172,9 +174,23 @@ source "$scubaEnv/$venvSubdir/activate"
 
 echo "$buildPfx Install requirements and editable ScubaGoggles..."
 
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-test.txt
 
 pip install -e .
+
+FOUNDJSON=$(find ./scubagoggles/sample-report -type f -name "ScubaResults_*.json")
+
+dataContractFile='scubagoggles_sample_report_datacontract.yaml'
+
+datacontract import json --source "$FOUNDJSON" --output "$dataContractFile"
+
+python "${SCRIPT_DIR}/remove_email_format.py" --overwrite "$dataContractFile"
+
+datacontract test "$dataContractFile"
+
+mkdir scubagoggles/schemas
+
+mv "$dataContractFile" scubagoggles/schemas
 
 echo "$buildPfx Build distribution files..."
 
