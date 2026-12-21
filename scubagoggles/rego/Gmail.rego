@@ -370,7 +370,7 @@ GmailId4_3 := utils.PolicyIdWithSuffix("GWS.GMAIL.4.3")
 DomainsWithDHSContact contains DmarcRecord.domain if {
     some DmarcRecord in input.dmarc_records
     some Rdata in DmarcRecord.rdata
-    contains(Rdata, "mailto:reports@dmarc.cyber.dhs.gov")
+    contains(StandardizeDmarcRecord(Rdata), "mailto:reports@dmarc.cyber.dhs.gov")
     DmarcRecord.domain in DomainsWithDmarc
 }
 
