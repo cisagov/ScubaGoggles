@@ -593,8 +593,8 @@ A minimum of **two** and a maximum of **eight** separate and distinct super admi
 [![Configurable](https://img.shields.io/badge/Configurable-005288)](../../docs/usage/Config.md#break-glass-accounts)
 
 - _Rationale:_ The super admin role provides unfettered access to Google Workspace. Properly managing the number of users with this access level reduces the risk of a GWS compromise. Having too few super admin accounts can increase the risk of losing admin access entirely (e.g., if a super admin forgets their password). Maintaining between two to eight super admin accounts helps mitigate accessibility and security concerns.
-- _Last modified:_ July 2023
-- _Note:_ The total number of super admin accounts does not include "break-glass" super admin accounts.
+- _Last modified:_ December 2026
+- _Note:_ The total number of super admin accounts does not include "break-glass", suspended, or archived super admin accounts.
 - _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-6(5)
 - MITRE ATT&CK TTP Mapping
   - [T1136: Create Account](https://attack.mitre.org/techniques/T1136/)
