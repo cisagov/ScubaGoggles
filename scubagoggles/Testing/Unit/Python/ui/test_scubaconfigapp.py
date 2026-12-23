@@ -179,6 +179,15 @@ class TestScubaConfig: # pylint: disable=too-many-public-methods
         result = scubaconfigapp.ScubaConfigApp.parse_baseline_policies()
         assert result == expected
 
+    def test_parse_baseline_policies_independent_of_cwd(self, tmp_path, monkeypatch):
+        """
+        Verifies the baselines are found from the package location rather than
+        the current working directory.
+        """
+        monkeypatch.chdir(tmp_path)
+        result = scubaconfigapp.ScubaConfigApp.parse_baseline_policies()
+        assert set(result) == set(scubaconfigapp.ScubaConfigApp._BASELINE_INFO)
+
 
     @pytest.fixture
     def generate_css_py(self):

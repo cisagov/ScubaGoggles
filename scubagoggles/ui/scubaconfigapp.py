@@ -426,7 +426,7 @@ class ScubaConfigApp:
         a dict mapping policy ID to its description text.
         """
 
-        baseline_dir = Path('scubagoggles/baselines')
+        baseline_dir = Path(__file__).resolve().parent.parent / 'baselines'
         if not baseline_dir.exists():
             return {}
 
