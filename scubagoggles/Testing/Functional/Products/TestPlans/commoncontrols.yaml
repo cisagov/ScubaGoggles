@@ -194,26 +194,17 @@ GWS.COMMONCONTROLS.17.1:  # multi_party_approval_require_approvals
   live_testing: true
   cases: []
 
-GWS.COMMONCONTROLS.17.2:  # not exported yet (security settings and API access)
+GWS.COMMONCONTROLS.17.2:  # Rego not implemented yet; not exported (security settings and API access)
   live_testing: false
-  cases:
-    - name: Unimplemented check is reported as N/A
-      test_driver: cached
-      expected_result: N/A
+  cases: []
 
-GWS.COMMONCONTROLS.17.3:  # not exported yet (domain admin settings)
+GWS.COMMONCONTROLS.17.3:  # Rego not implemented yet; not exported (domain admin settings)
   live_testing: false
-  cases:
-    - name: Unimplemented check is reported as N/A
-      test_driver: cached
-      expected_result: N/A
+  cases: []
 
-GWS.COMMONCONTROLS.17.4:  # not exported yet (role management, Admin Console and API)
+GWS.COMMONCONTROLS.17.4:  # Rego not implemented yet; not exported (role management, Admin Console and API)
   live_testing: false
-  cases:
-    - name: Unimplemented check is reported as N/A
-      test_driver: cached
-      expected_result: N/A
+  cases: []
 
 GWS.COMMONCONTROLS.18.1:  # rule_dlp is exported
   live_testing: true
