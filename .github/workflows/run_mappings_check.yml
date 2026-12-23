@@ -1,0 +1,34 @@
+name: Check Mappings CSV
+on:
+  pull_request:
+    paths:
+      - 'scubagoggles/baselines/**'
+      - 'scubagoggles/mappings/**'
+      - 'scubagoggles/reporter/md_parser.py'
+      - 'utils/workflow/check_mappings.py'
+      - '.github/workflows/run_mappings_check.yml'
+  schedule:
+    # Weekly backstop (Mondays 08:00 UTC) to catch any drift that slips through.
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-mappings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.15
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+
+      - name: Verify mappings CSV is in sync with baselines
+        run: python utils/workflow/check_mappings.py
