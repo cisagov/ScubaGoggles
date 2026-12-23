@@ -197,7 +197,7 @@ def generate_profiles(
     output_dir.mkdir(parents=True, exist_ok=True)
     for (_, profile), entry in zip(profiles, entries):
         (output_dir / entry["output"]).write_text(
-            json.dumps(profile, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+            json.dumps(profile, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n"
         )
     metadata = require_object(catalog.get("metadata"), "catalog.metadata")
     summary: JsonObject = {
@@ -208,7 +208,7 @@ def generate_profiles(
         "profiles": entries,
     }
     (output_dir / SUMMARY_FILE).write_text(
-        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     return summary
 

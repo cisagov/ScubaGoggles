@@ -202,6 +202,10 @@ def test_generate_profiles_keeps_imports_relative(generator, catalog, tmp_path, 
         profile = json.loads((output / entry["output"]).read_text())["profile"]
         assert DEFAULT_OSCAL_VERSION in entry["output"]
         assert profile["imports"][0]["href"] == summary["source-catalog"]
+    for path in output.glob("*.json"):
+        content = path.read_bytes()
+        assert b"\r" not in content
+        assert content.endswith(b"\n")
 
 
 @pytest.mark.parametrize("names", [[], ["required", "required"], ["unknown"]])
@@ -258,14 +262,19 @@ def test_documented_json_samples_preserve_policy_content(generator):
     profile = examples[0]["profile"]
     excerpt = examples[1]["catalog"]
     selected = profile["imports"][0]["include-controls"][0]["with-ids"]
-    assert REPRESENTATIVE_POLICY_ID in selected
-    assert next(prop["value"] for prop in profile["metadata"]["props"]
-                if prop["name"] == "selected-policy-count") == str(len(selected))
-    assert profile["metadata"]["oscal-version"] == DEFAULT_OSCAL_VERSION
-    assert excerpt["metadata"]["version"] == profile["metadata"]["version"]
+    assert selected == [REPRESENTATIVE_POLICY_ID]
+    assert set(profile) == {"imports", "merge"}
+    assert set(excerpt) == {"groups"}
     assert profile["merge"] == {"as-is": True}
     catalog_generator = load_module("generate_oscal_baselines.py")
     source, _ = catalog_generator.build_catalog(REPO_ROOT / "scubagoggles/baselines")
+    generated = generator.build_profile(
+        source["catalog"], profile["imports"][0]["href"], "bod-25-01"
+    )["profile"]
+    assert set(selected).issubset(
+        generated["imports"][0]["include-controls"][0]["with-ids"]
+    )
+    assert profile["merge"] == generated["merge"]
     original = next(control for control in generator.iter_controls(source["catalog"])
                     if control["id"] == REPRESENTATIVE_POLICY_ID)
     shown = next(generator.iter_controls(excerpt))

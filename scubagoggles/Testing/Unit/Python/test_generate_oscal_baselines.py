@@ -249,6 +249,10 @@ class GenerateOscalBaselinesTest:
             source_mapping_count(input_dir / file_name) for _, file_name in discovered
         )
         assert (output_dir / "generation-summary.json").exists()
+        for path in (catalog_path, output_dir / "generation-summary.json"):
+            content = path.read_bytes()
+            assert b"\r" not in content
+            assert content.endswith(b"\n")
         assert not list(output_dir.glob("*-oscal-component-definition.json"))
 
         assert catalog["metadata"]["oscal-version"] == generator.DEFAULT_OSCAL_VERSION

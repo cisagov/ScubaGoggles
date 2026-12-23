@@ -227,7 +227,8 @@ def resolve_one(profile_path: Path, temporary_path: Path, destination: Path, cli
     resolved = order_catalog_fields(source, resolved)
     check_local_references(resolved)
     temporary_path.write_text(
-        json.dumps({"catalog": resolved}, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+        json.dumps({"catalog": resolved}, indent=2, ensure_ascii=True) + "\n",
+        encoding="utf-8", newline="\n"
     )
     subprocess.run([cli, "validate", str(temporary_path)], check=True)
     return len(list(iter_controls(resolved)))
@@ -288,7 +289,7 @@ def resolve_profiles(profile_dir: Path, output_dir: Path, cli: str = "oscal-cli"
         "catalogs": results,
     }
     (output_dir / SUMMARY_FILE).write_text(
-        json.dumps(result_summary, indent=2) + "\n", encoding="utf-8"
+        json.dumps(result_summary, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     return result_summary
 

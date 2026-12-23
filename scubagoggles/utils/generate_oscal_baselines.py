@@ -974,9 +974,11 @@ def generate_baselines(
     output_dir.mkdir(parents=True, exist_ok=True)
     catalog, summary = build_catalog(input_dir, release_version)
     out_path = output_dir / str(summary["output"])
-    out_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    out_path.write_text(
+        json.dumps(catalog, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n"
+    )
     summary_path = output_dir / "generation-summary.json"
-    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 

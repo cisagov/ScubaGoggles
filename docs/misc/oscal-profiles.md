@@ -105,141 +105,31 @@ For this policy, section-level prerequisites and common implementation
 instructions remain on the parent section group. Downstream layers should refer
 to these stable control and statement IDs rather than inventing replacement IDs.
 
-## JSON Review Samples
+## Representative JSON Excerpts
 
-These snapshots use the development catalog version 1.1.0 (development build)
-and OSCAL 1.2.3. They show the generated JSON directly, without requiring a
-reviewer to run the utilities. They are examples, not release artifacts.
+These excerpts show the representative MFA policy in a BOD profile and its
+tailored catalog using OSCAL 1.2.3. They intentionally omit document UUIDs,
+metadata, source content versions, selection counts, and other selected policies.
+They are valid JSON excerpts, not complete standalone OSCAL documents or a
+release-specific selection list. Read the generated files and summaries for the
+exact source version and counts of your catalog.
 
 <details>
-<summary>Show the complete BOD 25-01 profile (76 selected policies)</summary>
+<summary>Show the representative MFA selection in a BOD profile</summary>
+
+Only the representative control ID is shown below. The generated BOD profile
+includes every matching control from the supplied source catalog.
 
 ```json
 {
   "profile": {
-    "uuid": "6ef6a045-2015-58c0-a5c6-53a55195ee39",
-    "metadata": {
-      "title": "Google Workspace SCuBA BOD 25-01 Profile",
-      "last-modified": "2026-11-25T23:23:36Z",
-      "version": "1.1.0 (development build)",
-      "oscal-version": "1.2.3",
-      "props": [
-        {
-          "name": "source-catalog-uuid",
-          "value": "1a21eb2b-368d-5781-84c9-2ccadb555670",
-          "ns": "https://cisa.gov/scuba"
-        },
-        {
-          "name": "source-catalog-version",
-          "value": "1.1.0 (development build)",
-          "ns": "https://cisa.gov/scuba"
-        },
-        {
-          "name": "selection-property",
-          "value": "bod-25-01-requirement",
-          "ns": "https://cisa.gov/scuba"
-        },
-        {
-          "name": "selection-value",
-          "value": "true",
-          "ns": "https://cisa.gov/scuba"
-        },
-        {
-          "name": "selected-policy-count",
-          "value": "76",
-          "ns": "https://cisa.gov/scuba"
-        }
-      ],
-      "links": [
-        {
-          "href": "../catalog/scubagoggles-oscal-catalog-oscal-1.2.3.json",
-          "rel": "source",
-          "text": "Source SCuBA catalog"
-        }
-      ]
-    },
     "imports": [
       {
         "href": "../catalog/scubagoggles-oscal-catalog-oscal-1.2.3.json",
         "include-controls": [
           {
             "with-ids": [
-              "gws.commoncontrols.1.1v1",
-              "gws.commoncontrols.1.2v1",
-              "gws.commoncontrols.1.3v1",
-              "gws.commoncontrols.1.4v1",
-              "gws.commoncontrols.1.5v1",
-              "gws.commoncontrols.4.1v1",
-              "gws.commoncontrols.5.1v1",
-              "gws.commoncontrols.5.2v1",
-              "gws.commoncontrols.5.4v1",
-              "gws.commoncontrols.5.5v1",
-              "gws.commoncontrols.5.6v1",
-              "gws.commoncontrols.6.1v1",
-              "gws.commoncontrols.6.2v1",
-              "gws.commoncontrols.8.1v1",
-              "gws.commoncontrols.8.2v1",
-              "gws.commoncontrols.10.1v1",
-              "gws.commoncontrols.10.2v1",
-              "gws.commoncontrols.10.3v1",
-              "gws.commoncontrols.10.4v1",
-              "gws.commoncontrols.10.5v1",
-              "gws.commoncontrols.11.1v1",
-              "gws.commoncontrols.12.1v1",
-              "gws.commoncontrols.13.1v1",
-              "gws.commoncontrols.15.1v1",
-              "gws.commoncontrols.15.2v1",
-              "gws.gemini.1.1v1",
-              "gws.gemini.2.1v1",
-              "gws.gmail.3.1v1",
-              "gws.gmail.4.1v1",
-              "gws.gmail.4.2v1",
-              "gws.gmail.4.3v1",
-              "gws.gmail.5.1v1",
-              "gws.gmail.5.2v1",
-              "gws.gmail.5.3v1",
-              "gws.gmail.5.5v1",
-              "gws.gmail.6.1v1",
-              "gws.gmail.6.2v1",
-              "gws.gmail.6.3v1",
-              "gws.gmail.6.4v1",
-              "gws.gmail.7.1v1",
-              "gws.gmail.7.2v1",
-              "gws.gmail.7.3v1",
-              "gws.gmail.7.4v1",
-              "gws.gmail.7.5v2",
-              "gws.gmail.7.6v1",
-              "gws.gmail.7.7v1",
-              "gws.gmail.8.1v1",
-              "gws.gmail.9.1v1",
-              "gws.gmail.12.1v1",
-              "gws.gmail.15.1v1",
-              "gws.gmail.18.1v1",
-              "gws.gmail.18.2v1",
-              "gws.gmail.18.3v1",
-              "gws.calendar.1.1v1",
-              "gws.calendar.1.2v1",
-              "gws.calendar.2.1v1",
-              "gws.chat.1.1v1",
-              "gws.chat.1.2v1",
-              "gws.chat.2.1v1",
-              "gws.chat.4.1v1",
-              "gws.drivedocs.1.1v1",
-              "gws.drivedocs.1.3v2",
-              "gws.drivedocs.1.6v1",
-              "gws.drivedocs.1.8v1",
-              "gws.drivedocs.1.9v1",
-              "gws.drivedocs.2.2v1",
-              "gws.drivedocs.3.1v1",
-              "gws.drivedocs.5.1v1",
-              "gws.meet.1.1v1",
-              "gws.meet.2.1v1",
-              "gws.meet.3.1v1",
-              "gws.meet.4.1v1",
-              "gws.meet.5.1v1",
-              "gws.meet.5.2v1",
-              "gws.groups.1.1v1",
-              "gws.groups.4.1v1"
+              "gws.commoncontrols.1.1v1"
             ]
           }
         ]
@@ -254,8 +144,8 @@ reviewer to run the utilities. They are examples, not release artifacts.
 
 </details>
 
-The matching tailored catalog contains all 76 selected policies. The excerpt
-below shows the representative MFA control with its section prerequisites.
+A resolved BOD catalog contains all policies selected from the supplied source.
+The excerpt below shows only the representative MFA control and its section prerequisites.
 All prose shown is copied as-is. Other groups, policies, baseline introductory
 material, common implementation instructions, some properties and links, and
 back-matter resources are omitted only from this excerpt.
@@ -266,12 +156,6 @@ back-matter resources are omitted only from this excerpt.
 ```json
 {
   "catalog": {
-    "uuid": "4f57150c-0388-4ade-bf8f-b64f1d1aa6db",
-    "metadata": {
-      "title": "Google Workspace SCuBA BOD 25-01 Tailored Catalog",
-      "version": "1.1.0 (development build)",
-      "oscal-version": "1.2.3"
-    },
     "groups": [
       {
         "id": "gws-commoncontrols",
@@ -353,6 +237,9 @@ The complete source catalog, seven profiles, and seven tailored catalogs can be
 shared separately as a review ZIP attached to an issue or future PR. Keep its
 directory layout intact so relative imports and source-profile links work. This
 does not require workflow changes or committing generated JSON files.
+Label a review ZIP with its actual source revision and content version; development
+snapshots are not published releases. Counts in a review bundle describe only
+that bundle, not the latest release or current main branch.
 
 ## Resolve Tailored Catalogs
 
@@ -374,6 +261,12 @@ replaced after successful checks. Nothing is uploaded to GitHub.
 Published files inherit the output directory's normal permissions rather than
 retaining the private staging folder's permissions, so Windows editors can read
 the resulting catalogs.
+
+Generated catalogs, profiles, tailored catalogs, and their summaries use UTF-8
+with LF line endings on every platform. Review-bundle checksum manifests should
+also use LF, and checksums must be calculated from the exact bytes distributed.
+This avoids operating-system line-ending differences; document UUIDs and
+timestamps may still change when files are regenerated.
 
 ### Content Preservation
 

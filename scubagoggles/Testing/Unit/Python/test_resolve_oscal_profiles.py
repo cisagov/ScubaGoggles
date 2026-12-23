@@ -237,6 +237,10 @@ def test_cli_pipeline_and_summary(resolver, scenario, tmp_path, monkeypatch):
     source_order = [key for key in scenario["source"]["metadata"] if key in result["metadata"]]
     assert list(result["metadata"])[:len(source_order)] == source_order
     assert (output / resolver.SUMMARY_FILE).exists()
+    for path in output.glob("*.json"):
+        content = path.read_bytes()
+        assert b"\r" not in content
+        assert content.endswith(b"\n")
 
 
 def test_cli_failure_does_not_publish_catalog(resolver, scenario, tmp_path, monkeypatch):
