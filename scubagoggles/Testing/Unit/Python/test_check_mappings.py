@@ -89,8 +89,3 @@ def test_missing_id_column_raises(tmp_path):
     csv_path.write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(check_mappings.MappingsOutOfSyncError):
         check_mappings.get_csv_ids(csv_path)
-
-
-def test_real_mappings_in_sync():
-    """The repository's own mappings must match its baselines."""
-    check_mappings.check_all()

@@ -4,9 +4,12 @@ on:
     paths:
       - 'scubagoggles/baselines/**'
       - 'scubagoggles/mappings/**'
+      - 'scubagoggles/reporter/md_parser.py'
       - 'utils/workflow/check_mappings.py'
       - '.github/workflows/run_mappings_check.yml'
-  workflow_call:
+  schedule:
+    # Weekly backstop (Mondays 08:00 UTC) to catch any drift that slips through.
+    - cron: '0 8 * * 1'
   workflow_dispatch:
 
 permissions:
