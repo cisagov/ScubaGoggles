@@ -105,7 +105,7 @@ class FakeMarkdownParser:
         }
 
 
-class TestScubaArgumentParser:
+class TestScubaArgumentParser:  # pylint: disable=too-many-public-methods
     """Unit tests for ScubaArgumentParser."""
 
     def test_parse_args(self) -> None:
