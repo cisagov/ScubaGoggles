@@ -1,0 +1,72 @@
+name: Generate Datacontract
+on:
+  workflow_dispatch:
+    inputs:
+    # checkov:skip=CKV_GHA_7:Manual inputs are desired.
+    releaseName:
+      description: "Release Name (e.g., 1.0.0)"
+      required: true
+      type: string
+    # Note: This should match __version__ in scubagoggles/__init__.py.
+    version:
+      description: "Release Version (e.g., 1.0.0)"
+      required: true
+      type: string
+    compareHeadRef:
+      description: "Compare head ref (branch, tag, or SHA) for release notes, e.g. main or release/1.0.0. Defaults to the commit SHA of the workflow run."
+      required: false
+      type: string
+      default: ""
+
+permissions: read-all
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      PYTHON_VERSION: "3.12"
+      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_NAME: ${{ inputs.releaseName }}
+      COMPARE_HEAD_REF: ${{ inputs.compareHeadRef }}
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt requirements-test.txt
+
+      - name: Package Repo for release
+        shell: bash
+        run: |
+          reqv="${RELEASE_VERSION}"
+          reqv="${reqv//[[:space:]]/}"
+          [[ ! "$reqv" =~ ^[0-9]{1,2}(\.[0-9]{1,2}){2}$ ]] \
+            && echo "invalid request version: $reqv" && exit 1
+          sgv=$(grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' scubagoggles/__init__.py)
+          [[ "$reqv" == "$sgv" ]] \
+            || (echo "version mismatch - current: $sgv" && exit 1)
+          ./scubagoggles/utils/build.sh -r "$PWD" -t "$GITHUB_REF_NAME"
+
+          FOUNDJSON=$(find ./scubagoggles/sample-report -type f -name "ScubaResults_*.json")
+          echo "cachepath=$FOUNDJSON" >> $GITHUB_OUTPUT
+
+          datacontract import json --source $FOUNDJSON --output scubagoggles_sample_report_datacontract.yaml
+
+          FOUNDATACONTRACT=$(find ./ -type f -name "scubagoggles_sample_report_datacontract.yaml")
+          echo "cachepath=$FOUNDATACONTRACT" >> $GITHUB_OUTPUT
+
+          yq -i 'del(.. | select(has("format") and .format == "email") | .format)' $FOUNDATACONTRACT
+
+          datacontract test $FOUNDATACONTRACT
+
+      - name: Upload ODCS artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-output
+          path: $FOUNDATACONTRACT
