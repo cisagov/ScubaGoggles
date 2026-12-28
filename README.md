@@ -65,6 +65,8 @@ We use a three-step process:
 ### Misc
 - [Mappings](docs/misc/mappings.md)
 - [OSCAL Catalog](docs/misc/oscal-catalog.md)
+- [OSCAL Control Mappings](docs/misc/oscal-mappings.md)
+- [OSCAL Profiles and Tailored Catalogs](docs/misc/oscal-profiles.md)
 
 ## Project License
 Unless otherwise noted, this project is distributed under the Creative

@@ -16,3 +16,10 @@ NIST SP 800-53 mappings as policy control properties and the MITRE ATT&CK
 mappings as policy control links. The catalog keeps the source baseline
 hierarchy so section-level context is represented once and inherited by the
 policy controls in that section.
+
+## OSCAL Control Mappings
+The [OSCAL related-control mapping generator](oscal-mappings.md) exports the
+existing catalog references as a separate mapping collection, checking the NIST
+identifiers against a supplied NIST catalog. See its documentation for generation
+commands, the representative policy example, modeling assumptions, and validation
+limits.
