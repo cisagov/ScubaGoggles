@@ -618,7 +618,16 @@ A minimum of **two** and a maximum of **eight** separate and distinct super admi
 
 #### GWS.COMMONCONTROLS.6.1v1 Instructions
 1.  Determine how to track highly privileged accounts. For example, create an OU or a group containing all highly privileged accounts.
-2.  Follow the instructions in the [Set up SSO for your organization](https://support.google.com/a/answer/12032922?hl=en) guide, under "Decide which users should use SSO." For all OUs or groups with highly privileged users, set the **SSO profile assignment** to **None**.
+2.  Navigate to **Security** > **Authentication** > **SSO with third party IdP**
+
+3. Under *Manage SSO profile assignments** click **Manage**
+
+4. On the left, under **Search for organizational units** select the desired organizational unit or group.
+
+5. On the right, under **Manage SSO profile assignments** use the **Select SSO profile** dropdown to select **None**
+
+Users in the organizational unit or group will sign in directly with Google.
+
 
 #### GWS.COMMONCONTROLS.6.2v1 Instructions
 To obtain a list of all GWS Super Admins:
