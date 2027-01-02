@@ -5,6 +5,19 @@ import re
 import dns
 from dns import resolver
 
+def _txt_to_string(txt_rdata) -> str:
+    '''
+    Convert a TXT record to a string.
+
+    A TXT record is comprised of one or more character-strings, which must be
+    concatenated with no separator (RFC 7208 Section 3.3 and RFC 6376 Section
+    3.6.2.2). Records longer than 255 octets, such as RSA-2048 DKIM keys, are
+    split into multiple character-strings.
+
+    :param txt_rdata: The TXT rdata to convert.
+    '''
+    return b"".join(txt_rdata.strings).decode("utf-8", errors="replace")
+
 class RobustDNSClient:
     '''Class used to run robust DNS queries.'''
     def __init__(self, dns_resolvers: list = None, doh_servers: list = None,
@@ -86,9 +99,7 @@ class RobustDNSClient:
                 # No exception was thrown, we got our answer, so break out of the retry loop
                 response = self.resolver.resolve(qname, "TXT")
                 for answer in response:
-                    answers.append(answer.to_text().strip('"')) # Strip
-                    # the quotes because the actual response comes wrapped in
-                    # quotes, resulting in duplicate quotes in the json output
+                    answers.append(_txt_to_string(answer))
                 log_entries.append({
                     "query_name": qname,
                     "query_method": "traditional",
@@ -232,9 +243,14 @@ class RobustDNSClient:
                     # to get the number of answers
                     nanswers = 0
                     for answer_set in response.answer:
+                        if answer_set.rdtype != dns.rdatatype.TXT:
+                            # The answer section can contain other record
+                            # types, e.g. the CNAMEs that lead to the TXT
+                            # record(s) of an aliased name.
+                            continue
                         nanswers += len(answer_set)
                         for rdata in answer_set:
-                            answers.append(rdata.to_text().replace('"', ''))
+                            answers.append(_txt_to_string(rdata))
                     # Add all the answers to the log_queries list
                     log_entries.append({
                         "query_name": qname,
