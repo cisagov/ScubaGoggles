@@ -5,6 +5,9 @@ Tests for the PolicyAPI class.
 from unittest.mock import Mock
 import pytest
 import dns
+import dns.rdataclass
+import dns.rdatatype
+import dns.rrset
 from scubagoggles.robust_dns import RobustDNSClient
 
 class TestRobustDNSClient:
@@ -71,7 +74,9 @@ class TestRobustDNSClient:
         (5,2),
         (6,2),
         (7,3),
-        (8,3)
+        (8,3),
+        (9,2),
+        (10,2)
     ])
     #pylint: disable
     def test_doh_query(self, mocker, mock_resolver, mock_dns_query_https, subtest, max_tries): # pylint: disable=too-many-positional-arguments
@@ -128,17 +133,12 @@ class TestRobustDNSClient:
             # but Response is 0, 'Answer' IS in the Json response
             case 3:
                 # Answers exists in json response (3 answers)
-                json_answer_array = [{"data": "\"An answer with quotes, to be removed.\""},
-                 {"data": "A quote-free answer"},
-                 {"data": ""}]
-                answer_set = []
-                for item in json_answer_array:
-                    answer = Mock()
-                    answer.to_text.return_value = item["data"]
-                    answer_set.append(answer)
                 response = Mock()
                 response.rcode.return_value = dns.rcode.NOERROR
-                response.answer = [answer_set]
+                response.answer = [dns.rrset.from_text_list(
+                    "example.com.", 300, dns.rdataclass.IN, dns.rdatatype.TXT,
+                    ['"An answer with quotes, to be removed."',
+                     '"A quote-free answer"', '""'])]
                 mock_dns_query_https.return_value = response
                 # expected answers (double-quotes removed)
                 answers = ["An answer with quotes, to be removed.", "A quote-free answer", ""]
@@ -248,6 +248,50 @@ class TestRobustDNSClient:
                     "query_result": "Query returned NXDomain",
                     "query_answers": []
                 })
+            # Case where the TXT record is split across multiple
+            # character-strings
+            case 9:
+                # A TXT record longer than 255 octets, e.g. an RSA-2048 DKIM
+                # key, is split into multiple character-strings, which must be
+                # concatenated with no separator (RFC 7208 Section 3.3 and
+                # RFC 6376 Section 3.6.2.2).
+                chunk_one = "v=DKIM1; k=rsa; p=" + "a" * 230
+                chunk_two = "b" * 120
+                response = Mock()
+                response.rcode.return_value = dns.rcode.NOERROR
+                response.answer = [dns.rrset.from_text_list(
+                    "selector1._domainkey.example.com.", 300,
+                    dns.rdataclass.IN, dns.rdatatype.TXT,
+                    [f'"{chunk_one}" "{chunk_two}"'])]
+                mock_dns_query_https.return_value = response
+                answers = [chunk_one + chunk_two]
+                log_entries.append({
+                    "query_name": query,
+                    "query_method": "DoH",
+                    "query_result": "Query returned 1 txt records",
+                    "query_answers": answers
+                })
+            # Case where the answer section also contains the CNAMEs that
+            # lead to the TXT record(s) of an aliased name
+            case 10:
+                response = Mock()
+                response.rcode.return_value = dns.rcode.NOERROR
+                response.answer = [
+                    dns.rrset.from_text("www.example.com.", 300,
+                        dns.rdataclass.IN, dns.rdatatype.CNAME,
+                        "example.com."),
+                    dns.rrset.from_text_list("example.com.", 300,
+                        dns.rdataclass.IN, dns.rdatatype.TXT,
+                        ['"v=spf1 -all"'])]
+                mock_dns_query_https.return_value = response
+                # Only the TXT record is an answer; the CNAME is not
+                answers = ["v=spf1 -all"]
+                log_entries.append({
+                    "query_name": query,
+                    "query_method": "DoH",
+                    "query_result": "Query returned 1 txt records",
+                    "query_answers": answers
+                })
         # Expected return value of doh_query()
         return_value = {
                 "answers": answers,
@@ -267,7 +311,8 @@ class TestRobustDNSClient:
         (2, 2),
         (3, 2),
         (4, 2),
-        (5, 3)
+        (5, 3),
+        (6, 2)
     ])
     # NOTE : No need to have a different constructor for the
     # nameservers attributes with mock-testing (document this in code)
@@ -294,13 +339,10 @@ class TestRobustDNSClient:
         match subtest:
         # TEST CASE 1 : General Result Succeeded  (Loop count = 2)
             case 1:
-                # Mock item in Mock DNS resolver return value
-                item_one = Mock()
-                item_one.to_text.return_value = "127.0.0.1"
-                item_two = Mock()
-                item_two.to_text.return_value = "192.68.1.1"
-                # Successful DNS resolver query
-                resolver_instance.resolve.return_value = [item_one, item_two]
+                # Successful DNS resolver query returning two TXT records
+                resolver_instance.resolve.return_value = dns.rrset.from_text_list(
+                    "example.com.", 300, dns.rdataclass.IN, dns.rdatatype.TXT,
+                    ['"127.0.0.1"', '"192.68.1.1"'])
                 answers = ["127.0.0.1", "192.68.1.1"]
                 log_entries.append({
                     "query_name": query,
@@ -367,6 +409,26 @@ class TestRobustDNSClient:
                     "query_answers": []
                 })
                 # Then Break
+        # TEST CASE 6 : TXT record split across multiple character-strings
+        # (Loop count = 2)
+            case 6:
+                # A TXT record longer than 255 octets, e.g. an RSA-2048 DKIM
+                # key, is split into multiple character-strings, which must be
+                # concatenated with no separator (RFC 7208 Section 3.3 and
+                # RFC 6376 Section 3.6.2.2).
+                chunk_one = "v=DKIM1; k=rsa; p=" + "a" * 230
+                chunk_two = "b" * 120
+                resolver_instance.resolve.return_value = dns.rrset.from_text_list(
+                    "selector1._domainkey.example.com.", 300,
+                    dns.rdataclass.IN, dns.rdatatype.TXT,
+                    [f'"{chunk_one}" "{chunk_two}"'])
+                answers = [chunk_one + chunk_two]
+                log_entries.append({
+                    "query_name": query,
+                    "query_method": "traditional",
+                    "query_result": "Query returned 1 txt records",
+                    "query_answers": answers
+                })
         # Expected return value of traditional_query()
         return_value = {
             "answers": answers,
