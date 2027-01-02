@@ -120,8 +120,43 @@ GmailId2_1 := utils.PolicyIdWithSuffix("GWS.GMAIL.2.1")
 DomainsWithDkim contains DkimRecord.domain if {
     some DkimRecord in input.dkim_records
     some Rdata in DkimRecord.rdata
-    startswith(Rdata, "v=DKIM1;")
+    ValidDkimRecord(Rdata)
 }
+
+# Split a DKIM TXT record into [tag, value] pairs. RFC 6376 section 3.2
+# allows optional whitespace around the tag name, "=", and value, so trim
+# it off. Parts without an "=" are not tags and are dropped.
+DkimTags(Rdata) := [Pair |
+    some Part in split(Rdata, ";")
+    Parts := split(Part, "=")
+    count(Parts) > 1
+    Tag := trim_space(Parts[0])
+    Tag != ""
+    Value := trim_space(concat("=", array.slice(Parts, 1, count(Parts))))
+    Pair := [Tag, Value]
+]
+
+# The set of values for the given tag; empty if the tag is absent.
+DkimTagValues(Tags, Name) := {Pair[1] |
+    some Pair in Tags
+    Pair[0] == Name
+}
+
+# A DKIM record satisfies the policy only if it publishes a usable key (RFC 6376
+# section 3.6.1): "p" must be non-empty (an empty value revokes the key) and the
+# "t" flags must not include "y" (testing mode). The "v" tag is optional, but
+# when present it must be "DKIM1", which rejects other record types such as
+# DMARC records returned by a wildcard DNS entry.
+ValidDkimRecord(Rdata) := true if {
+    Tags := DkimTags(Rdata)
+    count(DkimTagValues(Tags, "v") - {"DKIM1"}) == 0
+    count(DkimTagValues(Tags, "p") - {""}) > 0
+    Flags := {trim_space(Flag) |
+        some Value in DkimTagValues(Tags, "t")
+        some Flag in split(Value, ":")
+    }
+    not "y" in Flags
+} else := false
 
 tests contains {
     "PolicyId": GmailId2_1,

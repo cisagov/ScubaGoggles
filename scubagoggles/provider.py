@@ -424,19 +424,17 @@ class Provider:
         for domain in domains:
             qnames = [f'{selector}._domainkey.{domain}' for selector in SELECTORS]
             log_entries = []
+            answers = []
+            # Every selector is queried: the first one with a TXT record may hold a
+            # revoked key while the key in use is published under a later one
             for qname in qnames:
                 result = self._dns_client.query(qname)
                 log_entries.extend(result['log_entries'])
-                if len(result['answers']) == 0:
-                    # The DKIM record does not exist with this selector, we need to try again with
-                    # a different one
-                    continue
-                # Otherwise, the DKIM record exists with this selector, no need to try the rest
-                break
+                answers.extend(result['answers'])
 
             results.append({
                 'domain': domain,
-                'rdata': result['answers'],
+                'rdata': answers,
                 'log': log_entries
             })
 

@@ -304,6 +304,27 @@ class TestProvider:
 
         assert mock_query.call_count >= len(domains)
 
+    @pytest.mark.usefixtures("mock_build")
+    def test_get_dkim_records_checks_every_selector(self, mocker):
+        """
+        A revoked key under an earlier selector must not hide the key published
+        under a later one.
+        """
+        provider = self._provider()
+        records = {
+            "google._domainkey.example.com": ["v=DKIM1; p="],
+            "selector1._domainkey.example.com": ["v=DKIM1; k=rsa; p=MIIB"],
+        }
+        mocker.patch.object(
+            provider._dns_client,
+            "query",
+            side_effect=lambda qname: {"answers": records.get(qname, []), "log_entries": []}
+        )
+
+        result = provider.get_dkim_records({"example.com"})
+
+        assert result[0]["rdata"] == ["v=DKIM1; p=", "v=DKIM1; k=rsa; p=MIIB"]
+
     @pytest.mark.parametrize(
         ("domains", "query_responses", "expected_dmarc_records"),
         GET_DMARC_RECORDS_CASES
